@@ -1,0 +1,115 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile and app preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "displayName": { "type": "string", "description": "Display name shown in account screen." },
+        "email": { "type": "string", "description": "Google account email address." },
+        "currency": { "type": "string", "enum": ["SAR", "USD", "YER"], "description": "Preferred store currency code." },
+        "darkMode": { "type": "boolean", "description": "Whether dark mode is enabled." },
+        "notificationsEnabled": { "type": "boolean", "description": "Whether offer notifications are enabled." },
+        "selectedAddressId": { "type": "string", "description": "Currently selected delivery address document ID." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when created." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when last updated." }
+      },
+      "required": ["userId", "displayName", "currency", "darkMode", "notificationsEnabled", "createdAt", "updatedAt"]
+    },
+    "CartItemDoc": {
+      "title": "CartItemDoc",
+      "description": "Shopping cart item scoped to a user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID." },
+        "productId": { "type": "string", "description": "Catalog product ID." },
+        "quantity": { "type": "integer", "description": "Item quantity (1..99)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when added." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when quantity updated." }
+      },
+      "required": ["userId", "productId", "quantity", "createdAt", "updatedAt"]
+    },
+    "FavoriteDoc": {
+      "title": "FavoriteDoc",
+      "description": "Favorited product marker scoped to a user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID." },
+        "productId": { "type": "string", "description": "Catalog product ID." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when favorited." }
+      },
+      "required": ["userId", "productId", "createdAt"]
+    },
+    "AddressDoc": {
+      "title": "AddressDoc",
+      "description": "User delivery address.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID." },
+        "label": { "type": "string", "description": "Address label such as Home or Work." },
+        "city": { "type": "string", "description": "City name." },
+        "details": { "type": "string", "description": "Street and landmark details." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when created." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp when updated." }
+      },
+      "required": ["userId", "label", "city", "details", "createdAt", "updatedAt"]
+    },
+    "OrderDoc": {
+      "title": "OrderDoc",
+      "description": "Order placed via the store.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner UID." },
+        "orderNumber": { "type": "string", "description": "Human-readable order code." },
+        "totalFormatted": { "type": "string", "description": "Formatted total at checkout." },
+        "totalSar": { "type": "number", "description": "Order total in SAR." },
+        "itemCount": { "type": "integer", "description": "Total item count." },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "shipped", "delivered"], "description": "Order status." },
+        "summary": { "type": "string", "description": "Formatted WhatsApp order summary." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when placed." }
+      },
+      "required": ["userId", "orderNumber", "totalFormatted", "totalSar", "itemCount", "status", "summary", "createdAt"]
+    },
+    "ReviewDoc": {
+      "title": "ReviewDoc",
+      "description": "User-submitted product review.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Reviewer UID." },
+        "productId": { "type": "string", "description": "Reviewed product ID." },
+        "authorName": { "type": "string", "description": "Author display name." },
+        "stars": { "type": "integer", "description": "Rating from 1 to 5." },
+        "comment": { "type": "string", "description": "Optional review text." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when submitted." }
+      },
+      "required": ["userId", "productId", "authorName", "stars", "comment", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Stores private user profile, currency, theme, and notification preferences."
+    },
+    "/users/{userId}/cart/{productId}": {
+      "schema": { "$ref": "#/entities/CartItemDoc" },
+      "description": "Stores items currently in the user's shopping cart."
+    },
+    "/users/{userId}/favorites/{productId}": {
+      "schema": { "$ref": "#/entities/FavoriteDoc" },
+      "description": "Stores the user's favorited product IDs."
+    },
+    "/users/{userId}/addresses/{addressId}": {
+      "schema": { "$ref": "#/entities/AddressDoc" },
+      "description": "Stores saved delivery addresses for the user."
+    },
+    "/users/{userId}/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/OrderDoc" },
+      "description": "Stores order history for the user."
+    },
+    "/users/{userId}/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/ReviewDoc" },
+      "description": "Stores product reviews written by the user."
+    }
+  }
+}
